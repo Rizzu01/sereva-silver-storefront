@@ -26,6 +26,7 @@ Open `http://localhost:3000`. Use an HTTP server with route fallback; opening th
 - Luxury homepage; original hierarchy in a desktop mega menu and expandable mobile menu; category discovery, collections, product/tag archives and preserved URLs.
 - Search suggestions/results, price/category/attribute/finish/availability filtering, sort, load more and legacy pagination paths.
 - All 304 product pages, galleries, zoom, original variation labels, variation-specific price/availability, quantity controls and clear unavailable/out-of-stock states.
+- Product review form with 1–5 star ratings, customer names, review text and average ratings. Reviews persist in the submitting browser and are visible on that device.
 - Browser wishlist, three-product comparison, bag drawer/page, quantity/removal, valid/invalid preview coupons (`SEREVA10`).
 - Checkout validation, sandbox-success/decline UI, local order confirmation and demo order tracking. No gateway or courier is contacted.
 - Account sign-in/registration/reset previews, dashboard, preview orders, address/profile editing and logout. Passwords are discarded; no credential or account is stored.
@@ -66,7 +67,7 @@ npm run check
 npm test
 ```
 
-Node 24.15+ is recommended for the development-only DOM test dependency. No Node dependency is needed to serve the storefront. Syntax checks and 16 interaction/data/route test groups pass. **Browser layout, touch/keyboard navigation and mobile performance remain unverified:** the managed preview service could not open its browser relay. These are explicitly recorded, not marked as passed.
+Node 24.15+ is recommended for the development-only DOM test dependency. No Node dependency is needed to serve the storefront. Syntax checks and 17 interaction/data/route test groups pass. **Browser layout, touch/keyboard navigation and mobile performance remain unverified:** the managed preview service could not open its browser relay. These are explicitly recorded, not marked as passed.
 
 ## Approval boundary
 

@@ -354,6 +354,26 @@ function productTrail(p) {
 function availableVariation(v) {
   return Boolean(v?.stock) && Number.isFinite(v.price) && v.price > 0;
 }
+function productReviews(productId) {
+  const stored = read("reviews", []);
+  if (!Array.isArray(stored)) return [];
+  return stored.filter((review) =>
+    review && review.productId === productId &&
+    Number.isInteger(review.rating) && review.rating >= 1 && review.rating <= 5 &&
+    typeof review.name === "string" && review.name.trim().length > 0 && review.name.length <= 80 &&
+    typeof review.text === "string" && review.text.trim().length > 0 && review.text.length <= 2000 &&
+    typeof review.date === "string" && Number.isFinite(Date.parse(review.date)),
+  );
+}
+function reviewList(p) {
+  const reviews = productReviews(p.id);
+  if (!reviews.length) return '<p class="review-empty">No reviews yet. Share your experience with this piece.</p>';
+  const average = reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length;
+  return `<p class="review-average">${average.toFixed(1)} / 5 · ${reviews.length} ${reviews.length === 1 ? "review" : "reviews"}</p>${reviews.map((review) => `<article class="customer-review"><div class="review-meta"><strong>${esc(review.name)}</strong><time datetime="${esc(review.date)}">${new Date(review.date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</time></div><p class="review-stars" aria-label="${review.rating} out of 5 stars">${"★".repeat(review.rating)}${"☆".repeat(5 - review.rating)}</p><p class="review-text">${esc(review.text)}</p></article>`).join("")}`;
+}
+function reviewSection(p) {
+  return `<section class="bound product-review" aria-labelledby="reviews-heading"><div><p class="eyebrow">Your experience, in your words</p><h2 id="reviews-heading">Reviews</h2><div id="product-reviews">${reviewList(p)}</div></div><form id="review-form" data-id="${p.id}" aria-labelledby="review-form-heading"><h3 id="review-form-heading">Write a review</h3><p id="review-storage-note">Reviews added here are saved in this browser and visible on this device.</p><fieldset class="review-rating"><legend>Your rating</legend><div class="rating-options">${[1, 2, 3, 4, 5].map((rating) => `<label class="rating-choice"><input type="radio" name="rating" value="${rating}" required><span>${rating} <span aria-hidden="true">★</span></span><span class="sr-only">${rating === 1 ? "star" : "stars"}</span></label>`).join("")}</div></fieldset><label class="field" for="review-name">Your name<input id="review-name" name="name" autocomplete="name" maxlength="80" required></label><label class="field" for="review-text">Your review<textarea id="review-text" name="review" rows="4" maxlength="2000" required></textarea></label><button class="button" type="submit" aria-describedby="review-storage-note">Submit review ${icon("arrow")}</button><p id="review-status" role="status" aria-live="polite"></p></form></section>`;
+}
 function productPage(p) {
   activeProduct = p;
   state.qty = 1;
@@ -366,7 +386,7 @@ function productPage(p) {
     )
     .join(
       "",
-    )}<div id="variation-message" class="preview-note" role="status" aria-live="polite" ${p.type === "variable" ? "" : "hidden"}>Choose your options to see availability.</div><div class="product-purchase"><div class="quantity"><button type="button" data-product-qty="-1" aria-label="Decrease quantity">−</button><output id="product-qty">1</output><button type="button" data-product-qty="1" aria-label="Increase quantity">+</button></div><button class="button" id="add-to-bag" ${!p.stock || !p.purchasable || p.type === "variable" ? "disabled" : ""}>${p.stock ? "Add to Bag" : "Out of Stock"} ${icon("arrow")}</button></div></form><div class="detail-actions"><button data-wish="${p.id}" aria-pressed="${state.wishlist.includes(p.id)}">${icon("heart")} ${state.wishlist.includes(p.id) ? "Saved to wishlist" : "Save to wishlist"}</button><button data-compare="${p.id}">${icon("compare")}Compare</button></div><div class="detail-accordions"><details><summary>Delivery & returns</summary><p>Delivery within India. The published policy allows around 2 business days for dispatch, then 4–5 business days for delivery. Timings depend on location. <a href="/term-and-conditions/">Delivery details</a></p><p>Eligible return requests within 5 days of delivery. Earrings are excluded except for damaged, defective or incorrect items. An uninterrupted unboxing video is required. <a href="/refund-returns/">Read the full policy</a></p></details><details><summary>Care for your silver</summary><p>Keep away from water, perfume and chemicals. Store each piece separately in a dry pouch. Natural tarnishing is a characteristic of silver. <a href="/jewellery-care/">Explore the care guide</a></p></details></div></section></div><section class="bound product-review"><div><p class="eyebrow">Your experience, in your words</p><h2>Reviews</h2></div><div><p>${p.reviews ? `${p.reviews} published reviews · Rating ${p.rating}/5. Review text requires the WordPress review feed.` : "No published reviews yet. Be the first to share your experience once customer reviews are connected."}</p></div></section><section class="featured"><div class="section bound"><div class="section-head"><div><p class="eyebrow">A little more to love</p><h2>Better together.</h2></div><a class="text-link" href="/shop/">Explore all ${icon("arrow")}</a></div><div class="product-grid">${PRODUCTS.filter(
+    )}<div id="variation-message" class="preview-note" role="status" aria-live="polite" ${p.type === "variable" ? "" : "hidden"}>Choose your options to see availability.</div><div class="product-purchase"><div class="quantity"><button type="button" data-product-qty="-1" aria-label="Decrease quantity">−</button><output id="product-qty">1</output><button type="button" data-product-qty="1" aria-label="Increase quantity">+</button></div><button class="button" id="add-to-bag" ${!p.stock || !p.purchasable || p.type === "variable" ? "disabled" : ""}>${p.stock ? "Add to Bag" : "Out of Stock"} ${icon("arrow")}</button></div></form><div class="detail-actions"><button data-wish="${p.id}" aria-pressed="${state.wishlist.includes(p.id)}">${icon("heart")} ${state.wishlist.includes(p.id) ? "Saved to wishlist" : "Save to wishlist"}</button><button data-compare="${p.id}">${icon("compare")}Compare</button></div><div class="detail-accordions"><details><summary>Delivery & returns</summary><p>Delivery within India. The published policy allows around 2 business days for dispatch, then 4–5 business days for delivery. Timings depend on location. <a href="/term-and-conditions/">Delivery details</a></p><p>Eligible return requests within 5 days of delivery. Earrings are excluded except for damaged, defective or incorrect items. An uninterrupted unboxing video is required. <a href="/refund-returns/">Read the full policy</a></p></details><details><summary>Care for your silver</summary><p>Keep away from water, perfume and chemicals. Store each piece separately in a dry pouch. Natural tarnishing is a characteristic of silver. <a href="/jewellery-care/">Explore the care guide</a></p></details></div></section></div>${reviewSection(p)}<section class="featured"><div class="section bound"><div class="section-head"><div><p class="eyebrow">A little more to love</p><h2>Better together.</h2></div><a class="text-link" href="/shop/">Explore all ${icon("arrow")}</a></div><div class="product-grid">${PRODUCTS.filter(
     (i) =>
       i.id !== p.id &&
       i.categories.some(
@@ -1042,13 +1062,38 @@ document.addEventListener("submit", (e) => {
   const form = e.target;
   if (
     !form.matches(
-      "#product-form,#coupon-form,#checkout-form,#account-form,#reset-form,#tracking-form,#contact-form,#address-form,#profile-form,#search-form",
+      "#review-form,#product-form,#coupon-form,#checkout-form,#account-form,#reset-form,#tracking-form,#contact-form,#address-form,#profile-form,#search-form",
     )
   )
     return;
   e.preventDefault();
   if (!form.reportValidity()) return;
   const data = new FormData(form);
+  if (form.id === "review-form") {
+    const p = getProduct(form.dataset.id);
+    const name = String(data.get("name") || "").trim();
+    const text = String(data.get("review") || "").trim();
+    const rating = Number(data.get("rating"));
+    const status = $("#review-status");
+    if (!p || !name || !text || name.length > 80 || text.length > 2000 ||
+        !Number.isInteger(rating) || rating < 1 || rating > 5) {
+      status.textContent = "Please add your name, a rating and your review.";
+      return;
+    }
+    const review = { productId: p.id, name, text, rating, date: new Date().toISOString() };
+    try {
+      const stored = read("reviews", []);
+      const reviews = Array.isArray(stored) ? stored : [];
+      localStorage.setItem("sereva-v2-reviews", JSON.stringify([review, ...reviews]));
+    } catch {
+      status.textContent = "Your review could not be saved. Allow browser storage or free up space, then try again.";
+      return;
+    }
+    $("#product-reviews").innerHTML = reviewList(p);
+    form.reset();
+    status.textContent = "Thank you! Your review has been saved in this browser.";
+    return;
+  }
   if (form.id === "product-form") {
     const p = getProduct(form.dataset.id);
     addToBag(p, p.type === "variable" ? selectedVariation(p) : null);

@@ -536,9 +536,32 @@ button:disabled {
   border-left: 1px solid #5e23161a;
 }
 .category-grid {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 76px) / 5);
+  grid-template-columns: none;
   gap: 19px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: auto;
+  scrollbar-width: none;
+  scroll-padding-inline: 32px;
+  padding-block: 4px;
+  -webkit-mask-image: linear-gradient(to right, transparent, black 32px, black calc(100% - 32px), transparent);
+  mask-image: linear-gradient(to right, transparent, black 32px, black calc(100% - 32px), transparent);
+}
+.category-grid::-webkit-scrollbar {
+  display: none;
+}
+.category-playback {
+  display: block;
+  margin: 16px 0 0 auto;
+  padding: 8px 0;
+  color: var(--brand);
+  font-size: 11px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .category-card {
   min-width: 0;
@@ -2346,16 +2369,9 @@ body:has(dialog[open]) {
     font-size: 11px;
   }
   .category-grid {
-    grid-auto-flow: column;
     grid-auto-columns: 42%;
-    grid-template-columns: none;
     gap: 13px;
-    overflow: auto;
-    scroll-snap-type: x mandatory;
     padding-bottom: 14px;
-  }
-  .category-card {
-    scroll-snap-align: start;
   }
   .category-name {
     font-size: 18px;

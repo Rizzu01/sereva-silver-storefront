@@ -154,6 +154,78 @@ function productCard(p) {
   }</div></article>`;
 }
 const curated = (slugs) => slugs.map(bySlug).filter(Boolean);
+let stopCategorySlider;
+function startCategorySlider() {
+  stopCategorySlider?.();
+  const slider = $("#category-carousel");
+  if (!slider) return;
+  const originals = [...slider.children];
+  for (const card of originals) {
+    const copy = card.cloneNode(true);
+    copy.dataset.carouselCopy = "true";
+    copy.setAttribute("aria-hidden", "true");
+    copy.tabIndex = -1;
+    slider.append(copy);
+  }
+  const playback = $(".category-playback");
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let frame;
+  let previousTime;
+  let remainder = 0;
+  let hovered = false;
+  let touching = false;
+  let paused = motion.matches;
+  function updatePlayback() {
+    playback.setAttribute("aria-pressed", String(paused));
+    playback.textContent = paused ? "Resume sliding" : "Pause sliding";
+  }
+  function updateMotion() {
+    paused = motion.matches;
+    updatePlayback();
+  }
+  playback.addEventListener("click", () => {
+    paused = !paused;
+    updatePlayback();
+  });
+  slider.addEventListener("mouseenter", () => {
+    hovered = true;
+  });
+  slider.addEventListener("mouseleave", () => {
+    hovered = false;
+  });
+  slider.addEventListener("pointerdown", () => {
+    touching = true;
+  });
+  const releaseTouch = () => {
+    touching = false;
+  };
+  window.addEventListener("pointerup", releaseTouch);
+  window.addEventListener("pointercancel", releaseTouch);
+  motion.addEventListener("change", updateMotion);
+  function advance(time) {
+    const elapsed = previousTime === undefined ? 0 : Math.min(time - previousTime, 64);
+    previousTime = time;
+    const focused = slider.contains(document.activeElement);
+    if (!paused && !hovered && !touching && !focused && !document.hidden) {
+      const loopWidth = slider.children[originals.length].offsetLeft - originals[0].offsetLeft;
+      if (loopWidth > 0) {
+        const distance = elapsed * 0.03 + remainder;
+        const pixels = Math.floor(distance);
+        remainder = distance - pixels;
+        slider.scrollLeft = (slider.scrollLeft + pixels) % loopWidth;
+      }
+    }
+    frame = requestAnimationFrame(advance);
+  }
+  updatePlayback();
+  frame = requestAnimationFrame(advance);
+  stopCategorySlider = () => {
+    cancelAnimationFrame(frame);
+    motion.removeEventListener("change", updateMotion);
+    window.removeEventListener("pointerup", releaseTouch);
+    window.removeEventListener("pointercancel", releaseTouch);
+  };
+}
 function home() {
   const cats = [
     ["Rings", "rings-women", "lustre-band"],
@@ -171,15 +243,16 @@ function home() {
         (p) => p.categories.includes("chain-men") && p.gallery.length,
       )?.slug || "/assets/photo-pending.svg",
     ],
+    ["Brooches", "brooches-men", "/assets/edit-brooch.webp"],
   ];
-  return `<section class="hero"><img class="hero-photo" src="/assets/hero.webp" alt="Editorial portrait of a woman wearing silver jewellery" width="1536" height="864" fetchpriority="high"><div class="hero-content bound"><p class="eyebrow">925 Sterling Silver · The everyday edit</p><h1>A little silver.<br><em>A lot of you.</em></h1><p class="hero-copy">For the moments that become memories.<br>And the everyday that makes you, you.</p><div class="hero-actions"><a href="/product-category/women/" class="button light">Shop Women ${icon("arrow")}</a><a href="/product-category/men/" class="button ghost-light">Shop Men ${icon("arrow")}</a></div></div><div class="hero-foot"><span>THE FEELING IS YOURS</span><span>THOUGHTFULLY CHOSEN. ALWAYS PERSONAL.</span></div></section><div class="benefits"><div>${icon("sparkle")}<span>925 Sterling Silver</span></div><div>${icon("truck")}<span>Free Shipping Across India</span></div><a href="/refund-returns/">${icon("return")}<span>Easy 48-Hour Returns*</span></a></div><section class="section bound"><div class="section-head"><div><p class="eyebrow">Find your everyday signature</p><h2>Shop by Category</h2></div><a href="/shop/" class="text-link">All jewellery ${icon("arrow")}</a></div><div class="category-grid">${cats
+  return `<section class="hero"><img class="hero-photo" src="/assets/hero.webp" alt="Editorial portrait of a woman wearing silver jewellery" width="1536" height="864" fetchpriority="high"><div class="hero-content bound"><p class="eyebrow">925 Sterling Silver · The everyday edit</p><h1>A little silver.<br><em>A lot of you.</em></h1><p class="hero-copy">For the moments that become memories.<br>And the everyday that makes you, you.</p><div class="hero-actions"><a href="/product-category/women/" class="button light">Shop Women ${icon("arrow")}</a><a href="/product-category/men/" class="button ghost-light">Shop Men ${icon("arrow")}</a></div></div><div class="hero-foot"><span>THE FEELING IS YOURS</span><span>THOUGHTFULLY CHOSEN. ALWAYS PERSONAL.</span></div></section><div class="benefits"><div>${icon("sparkle")}<span>925 Sterling Silver</span></div><div>${icon("truck")}<span>Free Shipping Across India</span></div><a href="/refund-returns/">${icon("return")}<span>Easy 48-Hour Returns*</span></a></div><section class="section bound"><div class="section-head"><div><p class="eyebrow">Find your everyday signature</p><h2>Shop by Category</h2></div><a href="/shop/" class="text-link">All jewellery ${icon("arrow")}</a></div><div class="category-slider"><div class="category-grid" id="category-carousel" role="region" aria-label="Shop by category" tabindex="0">${cats
     .map(([n, s, img]) => {
       const p = bySlug(img);
       return `<a class="category-card" href="${CATEGORIES.find((c) => c.slug === s)?.path || "/shop/"}"><div class="photo"><img src="${p ? p.image : img}" alt="${esc(n)}" width="400" height="460" loading="lazy"></div><span class="category-name">${n}${icon("arrow")}</span></a>`;
     })
     .join(
       "",
-    )}</div></section><p class="quiet-line">Not just something you wear.<br><span>Something you feel.</span></p><section class="featured"><div class="bound section"><div class="section-head"><div><p class="eyebrow">A few pieces to fall for</p><h2>Everyday, extraordinary.</h2></div><a class="text-link" href="/product-category/new-arrivals/">Discover the new ${icon("arrow")}</a></div><div class="product-grid">${curated(["lustre-band", "astera-pendant-set", "bloom-trio-bracelet", "onyx-line"]).map(productCard).join("")}</div></div></section><section class="section bound"><div class="story-grid"><a class="story-card" href="/product-category/diwali-edit/"><img src="/assets/edit-brooch.webp" alt="Colourful statement brooch from the original editorial imagery" loading="lazy"><div><div><p class="eyebrow">Made for your moments</p><h3>A little more<br>celebration.</h3></div><span class="text-link">The Diwali Edit ${icon("arrow")}</span></div></a><a class="story-card" href="/product-category/men/"><img src="/assets/edit-men.webp" alt="A silver signet ring styled with a notebook" loading="lazy"><div><div><p class="eyebrow">His kind of silver</p><h3>Understated.<br>Unmistakable.</h3></div><span class="text-link">Explore Men ${icon("arrow")}</span></div></a></div></section><section class="editorial"><img src="/assets/edit-pendant.webp" alt="A delicate silver pendant in natural light" loading="lazy" width="900" height="1000"><div class="editorial-copy"><p class="eyebrow">The Sereva philosophy</p><h2>Quiet confidence.<br>In sterling silver.</h2><p>Born from an appreciation for the effortless beauty of silver. Pieces that feel personal, refined, and comfortable enough to become part of your everyday.</p><a href="/about-us/" class="text-link">A little about us ${icon("arrow")}</a></div></section><section class="section bound"><div class="section-head"><div><p class="eyebrow">Better together</p><h2>Make it your own.</h2><p>Thoughtful pairings. Unexpected favourites. Discover the pieces that feel like you.</p></div><a class="text-link" href="/shop/">Find your favourites ${icon("arrow")}</a></div><div class="product-grid">${curated(["prism", "onyx-line", "bloom-trio-bracelet", "pyramid-gleam-cufflinks"]).map(productCard).join("")}</div></section><section class="featured"><div class="section bound"><div class="section-head"><div><p class="eyebrow">Notes on silver & style</p><h2>The Sereva Journal</h2></div><a class="text-link" href="/blog/">Read the journal ${icon("arrow")}</a></div>${journalCards()}</div></section><div class="brand-promise"><span class="symbol" aria-hidden="true">✧</span><p>For your everyday.<br>For your own kind of extraordinary.</p><span class="eyebrow">Sereva · The feeling is yours</span></div>`;
+    )}</div><button class="category-playback" type="button" aria-controls="category-carousel" aria-pressed="false">Pause sliding</button></div></section><p class="quiet-line">Not just something you wear.<br><span>Something you feel.</span></p><section class="featured"><div class="bound section"><div class="section-head"><div><p class="eyebrow">A few pieces to fall for</p><h2>Everyday, extraordinary.</h2></div><a class="text-link" href="/product-category/new-arrivals/">Discover the new ${icon("arrow")}</a></div><div class="product-grid">${curated(["lustre-band", "astera-pendant-set", "bloom-trio-bracelet", "onyx-line"]).map(productCard).join("")}</div></div></section><section class="section bound"><div class="story-grid"><a class="story-card" href="/product-category/diwali-edit/"><img src="/assets/edit-brooch.webp" alt="Colourful statement brooch from the original editorial imagery" loading="lazy"><div><div><p class="eyebrow">Made for your moments</p><h3>A little more<br>celebration.</h3></div><span class="text-link">The Diwali Edit ${icon("arrow")}</span></div></a><a class="story-card" href="/product-category/men/"><img src="/assets/edit-men.webp" alt="A silver signet ring styled with a notebook" loading="lazy"><div><div><p class="eyebrow">His kind of silver</p><h3>Understated.<br>Unmistakable.</h3></div><span class="text-link">Explore Men ${icon("arrow")}</span></div></a></div></section><section class="editorial"><img src="/assets/edit-pendant.webp" alt="A delicate silver pendant in natural light" loading="lazy" width="900" height="1000"><div class="editorial-copy"><p class="eyebrow">The Sereva philosophy</p><h2>Quiet confidence.<br>In sterling silver.</h2><p>Born from an appreciation for the effortless beauty of silver. Pieces that feel personal, refined, and comfortable enough to become part of your everyday.</p><a href="/about-us/" class="text-link">A little about us ${icon("arrow")}</a></div></section><section class="section bound"><div class="section-head"><div><p class="eyebrow">Better together</p><h2>Make it your own.</h2><p>Thoughtful pairings. Unexpected favourites. Discover the pieces that feel like you.</p></div><a class="text-link" href="/shop/">Find your favourites ${icon("arrow")}</a></div><div class="product-grid">${curated(["prism", "onyx-line", "bloom-trio-bracelet", "pyramid-gleam-cufflinks"]).map(productCard).join("")}</div></section><section class="featured"><div class="section bound"><div class="section-head"><div><p class="eyebrow">Notes on silver & style</p><h2>The Sereva Journal</h2></div><a class="text-link" href="/blog/">Read the journal ${icon("arrow")}</a></div>${journalCards()}</div></section><div class="brand-promise"><span class="symbol" aria-hidden="true">✧</span><p>For your everyday.<br>For your own kind of extraordinary.</p><span class="eyebrow">Sereva · The feeling is yours</span></div>`;
 }
 function breadcrumbs(items) {
   return `<nav class="breadcrumbs bound" aria-label="Breadcrumb"><a href="/">Home</a>${items.map(([n, u]) => `<span aria-hidden="true">/</span>${u ? `<a href="${u}">${esc(n)}</a>` : `<span aria-current="page">${esc(n)}</span>`}`).join("")}</nav>`;
@@ -777,6 +850,7 @@ function render() {
   } else html = notFound();
   $("#main").innerHTML = html;
   watchReviewList();
+  startCategorySlider();
   document.title = title;
   header();
   footer();

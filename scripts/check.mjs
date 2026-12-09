@@ -14,6 +14,18 @@ const dom = new JSDOM(readFileSync(root + "/dist/index.html", "utf8"), {
 });
 const w = dom.window,
   d = w.document;
+let animationId = 0;
+const animationCallbacks = new Map();
+w.requestAnimationFrame = (callback) => {
+  animationCallbacks.set(++animationId, callback);
+  return animationId;
+};
+w.cancelAnimationFrame = (id) => animationCallbacks.delete(id);
+function advanceAnimation(time) {
+  const callbacks = [...animationCallbacks.values()];
+  animationCallbacks.clear();
+  callbacks.forEach((callback) => callback(time));
+}
 w.scrollTo = () => {};
 w.matchMedia = (q) => ({
   matches: false,
@@ -86,7 +98,36 @@ for (const p of catalog.products) {
   for (const v of p.variations) assert(w.SEREVA_VARIATIONS[v.id]);
 }
 assert.equal(q("h1").textContent, "A little silver.A lot of you.");
-assert.equal(qa(".category-card").length, 5);
+assert.equal(qa('.category-card:not([data-carousel-copy])').length, 6);
+assert.equal(qa('[data-carousel-copy]').length, 6);
+assert.equal(q('.category-card[href="/product-category/men/brooches-men/"]').textContent.trim(), "Brooches");
+assert(qa('[data-carousel-copy]').every((card) => card.tabIndex === -1 && card.getAttribute('aria-hidden') === 'true'));
+assert.equal(q('.category-playback').textContent, 'Pause sliding');
+click('.category-playback');
+assert.equal(q('.category-playback').getAttribute('aria-pressed'), 'true');
+assert.equal(q('.category-playback').textContent, 'Resume sliding');
+click('.category-playback');
+const carousel = q('#category-carousel');
+Object.defineProperty(carousel.children[6], 'offsetLeft', { value: 1200 });
+advanceAnimation(0);
+advanceAnimation(64);
+assert(carousel.scrollLeft > 0);
+carousel.dispatchEvent(new w.MouseEvent('mouseenter'));
+const hoveredPosition = carousel.scrollLeft;
+advanceAnimation(128);
+assert.equal(carousel.scrollLeft, hoveredPosition);
+carousel.dispatchEvent(new w.MouseEvent('mouseleave'));
+advanceAnimation(192);
+assert(carousel.scrollLeft > hoveredPosition);
+carousel.children[0].focus();
+const focusedPosition = carousel.scrollLeft;
+advanceAnimation(256);
+assert.equal(carousel.scrollLeft, focusedPosition);
+carousel.children[0].blur();
+carousel.scrollLeft = 1199;
+advanceAnimation(320);
+assert(carousel.scrollLeft < 10);
+pass('Six category cards, seamless automatic sliding, hover/focus pause and playback control');
 assert.equal(qa(".product-card").length, 8);
 pass("Homepage, 304 products, 240 variations and local images");
 click(".mega-toggle");

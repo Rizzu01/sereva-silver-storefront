@@ -29,8 +29,13 @@ w.HTMLDialogElement.prototype.close = function () {
   this.open = false;
   this.dispatchEvent(new w.Event("close"));
 };
-for (const f of ["catalog.js", "variations.js", "content.js", "store.js"])
+for (const f of ["catalog.js", "variations.js", "content.js", "store.js"]) {
+  if (f === "store.js") {
+    const savedProduct = w.SEREVA_CATALOG.products.find((p) => p.slug === "onyx-line");
+    w.localStorage.setItem("sereva-v2-compare", JSON.stringify([savedProduct.id]));
+  }
   w.eval(readFileSync(root + "/dist/" + f, "utf8"));
+}
 const q = (s) => d.querySelector(s),
   qa = (s) => [...d.querySelectorAll(s)];
 const go = (path) => {
@@ -194,12 +199,12 @@ click(`[data-wish="${product.id}"]`);
 assert(q("#main").textContent.includes("A space for your favourites"));
 pass("Wishlist add, persistence, remove and empty state");
 go(product.path);
-click(`[data-compare="${product.id}"]`);
+assert(!q(".detail-actions [data-compare]"));
 go("/compare/");
 assert(q(".compare-table").textContent.includes(product.name));
 click(`[data-compare="${product.id}"]`);
 assert(q("#main").textContent.includes("A closer comparison"));
-pass("Product comparison");
+pass("Previously saved product comparisons remain viewable and removable");
 const simple = catalog.products.find((p) => p.slug === "prism");
 go(simple.path);
 submit("#product-form");
@@ -371,6 +376,18 @@ pass(
 );
 for (const p of catalog.products) {
   go(p.path);
+  assert.equal(q(".detail-actions [data-compare]"), null, p.slug);
+  const guide = q('.detail-actions [data-open="size"]');
+  const isRing = p.categories.some((slug) => ["rings-men", "rings-women"].includes(slug));
+  assert.equal(Boolean(guide), isRing, p.slug);
+  if (isRing) {
+    assert(guide.textContent.includes("Size Guide"));
+    guide.click();
+    assert(q("#drawer").open);
+    assert.equal(q("#drawer-title").textContent, "Size Guide");
+    assert(q("#drawer-body").textContent.includes("Measure an existing ring"));
+    click("[data-close]");
+  }
   assert.equal(q("h1").textContent, p.name, "Product route " + p.path);
   assert(q("#product-form"));
 }

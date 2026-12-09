@@ -113,7 +113,7 @@ function categoryName(p) {
 function header() {
   const c = state.bag.reduce((s, l) => s + l.qty, 0);
   $("#header").innerHTML =
-    `<div class="masthead bound"><button class="mobile-toggle icon-button" data-open="menu" aria-label="Open navigation">${icon("menu")}</button><button class="header-search" data-open="search">${icon("search")}<span>Find your silver</span></button><a class="wordmark" href="/" aria-label="Sereva home">SEREVA<span>THE FEELING IS YOURS</span></a><div class="header-actions"><button class="icon-button mobile-search" data-open="search" aria-label="Search jewellery">${icon("search")}</button><a class="icon-button account-icon" href="/my-account/" aria-label="My account">${icon("person")}</a><a class="icon-button header-wishlist" href="/wishlist/" aria-label="Wishlist, ${state.wishlist.length} saved pieces">${icon("heart")}${state.wishlist.length ? `<span class="count">${state.wishlist.length}</span>` : ""}</a><button class="icon-button" data-open="bag" aria-label="Shopping bag, ${c} items">${icon("bag")}<span class="count" id="bag-count">${c}</span></button></div></div><nav class="main-nav" aria-label="Main navigation"><a href="/">Home</a><a href="/product-category/diwali-edit/">Diwali Edit</a><div class="mega"><button class="mega-toggle" aria-expanded="false" aria-controls="mega-menu">Store ${icon("down")}</button><div class="mega-menu" id="mega-menu" hidden><div><h3>The silver edit</h3><a href="/product-category/new-arrivals/">New Arrivals</a><a href="/shop/">Shop all products ${icon("arrow")}</a></div><div><h3><a href="/product-category/men/">Men</a></h3>${navChildren("men")}</div><div><h3><a href="/product-category/women/">Women</a></h3>${navChildren("women")}</div><a class="mega-edit" href="/product-category/diwali-edit/"><img src="/assets/edit-pendant.webp" alt="Silver pendant in soft light"><span>The Diwali Edit — a little light, every day ${icon("arrow")}</span></a></div></div><a href="/about-us/">About Us</a><a href="/contact/">Contact</a></nav>`;
+    `<div class="masthead bound"><button class="mobile-toggle icon-button" data-open="menu" aria-label="Open navigation">${icon("menu")}</button><button class="header-search" data-open="search">${icon("search")}<span>Find your silver</span></button><a class="wordmark" href="/" aria-label="Sereva home">SEREVA<span>THE FEELING IS YOURS</span></a><div class="header-actions"><button class="icon-button mobile-search" data-open="search" aria-label="Search jewellery">${icon("search")}</button><a class="icon-button account-icon" href="/my-account/" aria-label="My account">${icon("person")}</a><a class="icon-button header-wishlist" href="/wishlist/" aria-label="Wishlist, ${state.wishlist.length} saved pieces">${icon("heart")}${state.wishlist.length ? `<span class="count">${state.wishlist.length}</span>` : ""}</a><button class="icon-button" data-open="bag" aria-label="Shopping bag, ${c} items">${icon("bag")}<span class="count" id="bag-count">${c}</span></button></div></div><nav class="main-nav" aria-label="Main navigation"><a href="/">Home</a><a href="/product-category/diwali-edit/">Diwali Edit</a><div class="mega"><button class="mega-toggle" aria-expanded="false" aria-controls="mega-menu">Store ${icon("down")}</button><div class="mega-menu" id="mega-menu" hidden><div><h3>The silver edit</h3><a href="/product-category/new-arrivals/">New Arrivals</a><a href="/shop/">Shop all products ${icon("arrow")}</a></div><div><h3><a href="/product-category/men/">Men</a></h3>${navChildren("men")}</div><div><h3><a href="/product-category/women/">Women</a></h3>${navChildren("women")}</div></div></div><a href="/about-us/">About Us</a><a href="/contact/">Contact</a></nav>`;
 }
 const MENU = {
   men: [
@@ -154,6 +154,23 @@ function productCard(p) {
   }</div></article>`;
 }
 const curated = (slugs) => slugs.map(bySlug).filter(Boolean);
+const GIFT_EDITS = [
+  { key: "under-2000", title: "Under ₹2,000", min: 0, max: 2000 },
+  { key: "under-4000", title: "Under ₹4,000", min: 0, max: 4000 },
+  { key: "luxury", title: "Luxury Products", min: 4000, max: Infinity },
+];
+function giftProducts(edit) {
+  return PRODUCTS.filter((p) => p.price >= edit.min && p.price < edit.max);
+}
+function giftingSection() {
+  return `<section class="section bound gifting-section" aria-labelledby="gifting-title">
+    <div class="section-head"><div><p class="eyebrow">Gifts in silver</p><h2 id="gifting-title">Something to treasure.</h2></div></div>
+    <div class="gift-grid">${GIFT_EDITS.map((edit) => {
+      const products = giftProducts(edit);
+      const product = products.find((p) => p.stock) || products[0];
+      return `<a class="gift-card" href="/shop/?gift=${edit.key}"><div class="photo">${image(product)}</div><div class="gift-caption"><h3>${edit.title}</h3>${icon("arrow")}</div></a>`;
+    }).join("")}</div></section>`;
+}
 let stopCategorySlider;
 function startCategorySlider() {
   stopCategorySlider?.();
@@ -235,7 +252,7 @@ function home() {
     })
     .join(
       "",
-    )}</div></div></section><p class="quiet-line">Not just something you wear. <span>Something you feel.</span></p><section class="featured"><div class="bound section"><div class="section-head"><div><p class="eyebrow">A few pieces to fall for</p><h2>Everyday, extraordinary.</h2></div><a class="text-link" href="/product-category/new-arrivals/">Discover the new ${icon("arrow")}</a></div><div class="product-grid">${curated(["lustre-band", "astera-pendant-set", "bloom-trio-bracelet", "onyx-line"]).map(productCard).join("")}</div></div></section><section class="section bound"><div class="story-grid"><a class="story-card" href="/product-category/diwali-edit/"><img src="/assets/edit-brooch.webp" alt="Colourful statement brooch from the original editorial imagery" loading="lazy"><div><div><p class="eyebrow">Made for your moments</p><h3>A little more<br>celebration.</h3></div><span class="text-link">The Diwali Edit ${icon("arrow")}</span></div></a><a class="story-card" href="/product-category/men/"><img src="/assets/edit-men.webp" alt="A silver signet ring styled with a notebook" loading="lazy"><div><div><p class="eyebrow">His kind of silver</p><h3>Understated.<br>Unmistakable.</h3></div><span class="text-link">Explore Men ${icon("arrow")}</span></div></a></div></section><section class="editorial"><img src="/assets/edit-pendant.webp" alt="A delicate silver pendant in natural light" loading="lazy" width="900" height="1000"><div class="editorial-copy"><p class="eyebrow">The Sereva philosophy</p><h2>Quiet confidence.<br>In sterling silver.</h2><p>Born from an appreciation for the effortless beauty of silver. Pieces that feel personal, refined, and comfortable enough to become part of your everyday.</p><a href="/about-us/" class="text-link">A little about us ${icon("arrow")}</a></div></section><section class="section bound"><div class="section-head"><div><p class="eyebrow">Better together</p><h2>Make it your own.</h2><p>Thoughtful pairings. Unexpected favourites. Discover the pieces that feel like you.</p></div><a class="text-link" href="/shop/">Find your favourites ${icon("arrow")}</a></div><div class="product-grid">${curated(["prism", "onyx-line", "bloom-trio-bracelet", "pyramid-gleam-cufflinks"]).map(productCard).join("")}</div></section><section class="featured"><div class="section bound"><div class="section-head"><div><p class="eyebrow">Notes on silver & style</p><h2>The Sereva Journal</h2></div><a class="text-link" href="/blog/">Read the journal ${icon("arrow")}</a></div>${journalCards()}</div></section><div class="brand-promise"><span class="symbol" aria-hidden="true">✧</span><p>For your everyday.<br>For your own kind of extraordinary.</p><span class="eyebrow">Sereva · The feeling is yours</span></div>`;
+    )}</div></div></section><p class="quiet-line">Not just something you wear. <span>Something you feel.</span></p><section class="featured"><div class="bound section"><div class="section-head"><div><p class="eyebrow">A few pieces to fall for</p><h2>Everyday, extraordinary.</h2></div><a class="text-link" href="/product-category/new-arrivals/">Discover the new ${icon("arrow")}</a></div><div class="product-grid">${curated(["lustre-band", "astera-pendant-set", "bloom-trio-bracelet", "onyx-line"]).map(productCard).join("")}</div></div></section><section class="section bound"><div class="story-grid"><a class="story-card" href="/product-category/diwali-edit/"><img src="/assets/edit-brooch.webp" alt="Colourful statement brooch from the original editorial imagery" loading="lazy"><div><div><p class="eyebrow">Made for your moments</p><h3>A little more<br>celebration.</h3></div><span class="text-link">The Diwali Edit ${icon("arrow")}</span></div></a><a class="story-card" href="/product-category/men/"><img src="/assets/edit-men.webp" alt="A silver signet ring styled with a notebook" loading="lazy"><div><div><p class="eyebrow">His kind of silver</p><h3>Understated.<br>Unmistakable.</h3></div><span class="text-link">Explore Men ${icon("arrow")}</span></div></a></div></section><section class="editorial"><img src="/assets/edit-pendant.webp" alt="A delicate silver pendant in natural light" loading="lazy" width="900" height="1000"><div class="editorial-copy"><p class="eyebrow">The Sereva philosophy</p><h2>Quiet confidence.<br>In sterling silver.</h2><p>Born from an appreciation for the effortless beauty of silver. Pieces that feel personal, refined, and comfortable enough to become part of your everyday.</p><a href="/about-us/" class="text-link">A little about us ${icon("arrow")}</a></div></section>${giftingSection()}<section class="featured"><div class="section bound"><div class="section-head"><div><p class="eyebrow">Notes on silver & style</p><h2>The Sereva Journal</h2></div><a class="text-link" href="/blog/">Read the journal ${icon("arrow")}</a></div>${journalCards()}</div></section><div class="brand-promise"><span class="symbol" aria-hidden="true">✧</span><p>For your everyday.<br>For your own kind of extraordinary.</p><span class="eyebrow">Sereva · The feeling is yours</span></div>`;
 }
 function breadcrumbs(items) {
   return `<nav class="breadcrumbs bound" aria-label="Breadcrumb"><a href="/">Home</a>${items.map(([n, u]) => `<span aria-hidden="true">/</span>${u ? `<a href="${u}">${esc(n)}</a>` : `<span aria-current="page">${esc(n)}</span>`}`).join("")}</nav>`;
@@ -252,7 +269,7 @@ function currentCollection() {
     .replace(/\/$/, "");
   const slug = path.split("/").pop();
   if (path === "/shop" || path === "/shop-2")
-    return { title: "All Jewellery", kind: "all" };
+    return { title: GIFT_EDITS.find((edit) => edit.key === new URLSearchParams(location.search).get("gift"))?.title || "All Jewellery", kind: "all" };
   if (path === "/new-arrivals")
     return { title: "New Arrivals", kind: "category", slug: "new-arrivals" };
   if (path.startsWith("/product-tag/"))
@@ -287,40 +304,69 @@ function filteredProducts() {
         .toLowerCase()
         .includes(q.toLowerCase()),
     );
+  const gift = GIFT_EDITS.find((edit) => edit.key === new URLSearchParams(location.search).get("gift"));
+  if (gift) arr = arr.filter((p) => p.price >= gift.min && p.price < gift.max);
   if (f.categories?.length)
     arr = arr.filter((p) => f.categories.some((c) => p.categories.includes(c)));
   if (f.stock) arr = arr.filter((p) => p.stock);
   if (f.max) arr = arr.filter((p) => p.price <= Number(f.max));
-  if (f.attribute)
-    arr = arr.filter((p) =>
-      p.attributes.some((a) => a.options.includes(f.attribute)),
-    );
-  if (f.finish)
-    arr = arr.filter((p) => p.description.toLowerCase().includes(f.finish));
+  if (f.sizes?.length || f.colours?.length || f.finishes?.length) {
+    arr = arr.filter((p) => {
+      const attributes = p.attributes.some((a) => /polish|finish/i.test(a.name))
+        ? p.attributes
+        : [...p.attributes, { name: "Finish", options: finishValues(p) }];
+      const matches = (values) => ["sizes", "colours", "finishes"].every((group) =>
+        !f[group]?.length || values.some((a) =>
+          ATTRIBUTE_GROUPS[group].test(a.name) && a.options.some((option) => f[group].includes(option)),
+        ),
+      );
+      if (!p.variations.length) return matches(attributes);
+      return p.variations.some((variation) =>
+        (!f.stock || availableVariation(VARIATIONS[variation.id])) && matches([
+          ...attributes.filter((a) => !a.variation),
+          ...variation.attributes.map((a) => ({ name: a.name, options: [a.value] })),
+        ]),
+      );
+    });
+  }
   const order = f.sort || new URLSearchParams(location.search).get("orderby");
   if (order === "price") arr.sort((a, b) => a.price - b.price);
   if (order === "price-desc") arr.sort((a, b) => b.price - a.price);
   if (order === "name") arr.sort((a, b) => a.name.localeCompare(b.name));
   return arr;
 }
+const ATTRIBUTE_GROUPS = {
+  sizes: /\bsize(?:s)?\b/i,
+  colours: /\bcolou?r(?:s)?\b/i,
+  finishes: /polish|finish/i,
+};
+function finishValues(p) {
+  const values = p.attributes.filter((a) => /polish|finish/i.test(a.name)).flatMap((a) => a.options);
+  if (values.length) return values;
+  const finish = p.description.match(/(?:polish|finish)\s*:\s*([^•]+)/i)?.[1]?.trim();
+  return finish ? [finish] : [];
+}
+function filterOptions(title, group, values) {
+  return `<details open><summary>${title}</summary><div class="filter-options" role="group" aria-label="${title}">${values.map((value) => `<label><input type="checkbox" name="filter-${group}" value="${esc(value)}" ${state.filter[group]?.includes(value) ? "checked" : ""}><span>${esc(value)}</span></label>`).join("")}</div></details>`;
+}
 function filtersMarkup(prefix = "") {
   const f = state.filter;
-  const attrs = [
-    ...new Set(PRODUCTS.flatMap((p) => p.attributes.flatMap((a) => a.options))),
-  ].sort();
+  const options = (group) => [...new Set(PRODUCTS.flatMap((p) =>
+    p.attributes.filter((a) => ATTRIBUTE_GROUPS[group].test(a.name)).flatMap((a) => a.options),
+  ))].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+  const finishes = [...new Set(PRODUCTS.flatMap(finishValues))].sort();
   return `<aside class="filters" aria-label="Product filters"><details open><summary>Category</summary>${[
     ["Women", "women"],
     ["Men", "men"],
     ["New Arrivals", "new-arrivals"],
     ["Diwali Edit", "diwali-edit"],
-  ]
-    .map(
-      ([n, s]) =>
-        `<label><input type="checkbox" name="filter-category" value="${s}" ${(f.categories || []).includes(s) ? "checked" : ""}>${n}</label>`,
-    )
-    .join(
-      "",
-    )}</details><details open><summary>Price</summary><label class="sr-only" for="price-filter">Maximum price</label><input type="range" id="price-filter" min="850" max="38000" step="50" value="${f.max || 38000}"><div class="filter-range"><span>₹850</span><output id="price-value">${money(f.max || 38000)}</output></div></details><details open><summary>Size & colour</summary><label class="sr-only" for="attribute-filter">Size or colour</label><select id="attribute-filter"><option value="">All options</option>${attrs.map((a) => `<option value="${esc(a)}" ${f.attribute === a ? "selected" : ""}>${esc(a)}</option>`).join("")}</select></details><details><summary>Finish</summary><label class="sr-only" for="finish-filter">Finish</label><select id="finish-filter"><option value="">All finishes</option>${["Rhodium", "Gold", "Rose Gold", "Oxidised", "Silver"].map((s) => `<option ${f.finish === s.toLowerCase() ? "selected" : ""} value="${s.toLowerCase()}">${s}</option>`).join("")}</select></details><details open><summary>Availability</summary><label><input type="checkbox" id="stock-filter" ${f.stock ? "checked" : ""}>In stock only</label></details><button class="text-link" data-clear-filters>Clear all filters</button><button class="button full filter-apply" data-apply-filters>Show pieces ${icon("arrow")}</button></aside>`
+  ].map(([name, slug]) => `<label><input type="checkbox" name="filter-category" value="${slug}" ${(f.categories || []).includes(slug) ? "checked" : ""}>${name}</label>`).join("")}</details>
+  <details open><summary>Price</summary><label class="sr-only" for="price-filter">Maximum price</label><input type="range" id="price-filter" min="850" max="38000" step="50" value="${f.max || 38000}"><div class="filter-range"><span>₹850</span><output id="price-value">${money(f.max || 38000)}</output></div></details>
+  ${filterOptions("Size", "sizes", options("sizes"))}
+  ${filterOptions("Colour", "colours", options("colours"))}
+  ${filterOptions("Finish", "finishes", finishes)}
+  <details open><summary>Availability</summary><label><input type="checkbox" id="stock-filter" ${f.stock ? "checked" : ""}>In stock only</label></details>
+  <button class="text-link" data-clear-filters>Clear all filters</button><button class="button full filter-apply" data-apply-filters>Show pieces ${icon("arrow")}</button></aside>`
     .replaceAll('id="', 'id="' + prefix)
     .replaceAll('for="', 'for="' + prefix);
 }
@@ -454,7 +500,7 @@ function productPage(p) {
   state.qty = 1;
   const { desc } = productCopy(p);
   const isRing = p.categories.some((slug) => ["rings-men", "rings-women"].includes(slug));
-  return `${breadcrumbs(productTrail(p))}<div class="bound product-layout"><section class="gallery" aria-label="Product photographs"><button class="gallery-main" data-zoom="${p.id}" aria-label="Zoom image of ${esc(p.name)}">${image(p, 'id="main-product-image" fetchpriority="high"')}<span>${icon("zoom")}</span></button><div class="gallery-thumbs">${[p.image, ...p.gallery.slice(1)].map((src, i) => `<button class="${i === 0 ? "active" : ""}" data-gallery="${esc(src)}" aria-label="View image ${i + 1}"><img src="${esc(src)}" alt="${esc(p.name)} — view ${i + 1}" loading="lazy"></button>`).join("")}</div></section><section class="product-summary"><p class="eyebrow">Sereva · ${esc(categoryName(p))}</p><h1>${esc(p.name)}</h1><p class="detail-price" id="detail-price">${money(p.price)}${p.regular > p.price ? `<del>${money(p.regular)}</del>` : ""}</p><p class="tax-note">Price shown in Indian rupees.</p><p class="stock-line" id="stock-state"><span class="stock-dot"></span>${p.stock ? "In stock" : "Currently out of stock"} · Catalog preview</p><p class="description">${esc(desc || "Explore the detail and quiet beauty of this sterling silver piece.")}</p><form id="product-form" data-id="${p.id}">${p.attributes
+  return `${breadcrumbs(productTrail(p))}<div class="bound product-layout"><section class="gallery" aria-label="Product photographs"><button class="gallery-main" data-zoom="${p.id}" aria-label="Zoom image of ${esc(p.name)}">${image(p, 'id="main-product-image" fetchpriority="high"')}<span>${icon("zoom")}</span></button><div class="gallery-thumbs">${[p.image, ...p.gallery.slice(1)].map((src, i) => `<button class="${i === 0 ? "active" : ""}" data-gallery="${esc(src)}" aria-label="View image ${i + 1}"><img src="${esc(src)}" alt="${esc(p.name)} — view ${i + 1}" loading="lazy"></button>`).join("")}</div></section><section class="product-summary"><p class="eyebrow">Sereva · ${esc(categoryName(p))}</p><h1>${esc(p.name)}</h1><p class="detail-price" id="detail-price">${money(p.price)}${p.regular > p.price ? `<del>${money(p.regular)}</del>` : ""}</p><p class="tax-note">Inclusive of all taxes. Prices in Indian rupees.</p><p class="stock-line" id="stock-state"><span class="stock-dot"></span>${p.stock ? "In stock" : "Currently out of stock"} · Catalog preview</p><p class="description">${esc(desc || "Explore the detail and quiet beauty of this sterling silver piece.")}</p><form id="product-form" data-id="${p.id}">${p.attributes
     .filter((a) => a.variation)
     .map(
       (a, i) =>
@@ -582,7 +628,7 @@ function bagLines() {
 }
 function summary(checkout = false) {
   const t = totals();
-  return `<aside class="order-summary"><h2>Your bag, considered.</h2><div class="summary-row"><span>Subtotal</span><span>${money(t.subtotal)}</span></div>${t.discount ? `<div class="summary-row"><span>Preview code SEREVA10 <button data-remove-coupon aria-label="Remove coupon">×</button></span><span>− ${money(t.discount)}</span></div>` : ""}<div class="summary-row"><span>Shipping <small>(preview)</small></span><span>Complimentary</span></div><div class="summary-row"><span>Taxes</span><span><small>Not calculated in preview</small></span></div><div class="summary-row total"><span>Preview total</span><span>${money(t.total)}</span></div>${!checkout ? `<form class="coupon-form" id="coupon-form"><label class="sr-only" for="coupon-code">Preview coupon code</label><input id="coupon-code" placeholder="Preview code: SEREVA10" autocomplete="off"><button>Apply</button></form><p id="coupon-message" class="search-meta" aria-live="polite"></p><a class="button full" href="/checkout/">Continue to checkout ${icon("arrow")}</a><a class="text-link" href="/shop/">Continue shopping</a>` : ""}<p class="preview-note">Design preview. Shipping, taxes and coupon settings will be supplied by WooCommerce. No payment is taken.</p></aside>`;
+  return `<aside class="order-summary"><h2>Your bag, considered.</h2><div class="summary-row"><span>Subtotal</span><span>${money(t.subtotal)}</span></div>${t.discount ? `<div class="summary-row"><span>Preview code SEREVA10 <button data-remove-coupon aria-label="Remove coupon">×</button></span><span>− ${money(t.discount)}</span></div>` : ""}<div class="summary-row"><span>Shipping</span><span>Free Shipping</span></div><div class="summary-row"><span>Taxes</span><span><small>Included in prices</small></span></div><div class="summary-row total"><span>Preview total</span><span>${money(t.total)}</span></div>${!checkout ? `<form class="coupon-form" id="coupon-form"><label class="sr-only" for="coupon-code">Preview coupon code</label><input id="coupon-code" placeholder="Preview code: SEREVA10" autocomplete="off"><button>Apply</button></form><p id="coupon-message" class="search-meta" aria-live="polite"></p><a class="button full" href="/checkout/">Continue to checkout ${icon("arrow")}</a><a class="text-link" href="/shop/">Continue shopping</a>` : ""}<p class="preview-note">Prices are inclusive of all taxes. Free Shipping across India. This is a design preview. No payment is taken.</p></aside>`;
 }
 function cart() {
   return `${breadcrumbs([["Shopping Bag"]])}<div class="bound">${pageTitle("Your Bag", "A few things that feel like you.")}<div class="${state.bag.length ? "bag-layout" : "page-section"}">${state.bag.length ? bagLines() + summary() : empty("Your bag is waiting.", "There’s a little silver with your name on it. Find a piece to make your own.")}</div></div>`;
@@ -593,7 +639,7 @@ function wishlist() {
 function checkout() {
   if (!state.bag.length)
     return `${breadcrumbs([["Checkout"]])}<section class="bound page-section">${empty("Begin with something you love.", "Add a piece to your bag before exploring the checkout.")}</section>`;
-  return `${breadcrumbs([["Shopping Bag", "/cart/"], ["Checkout"]])}<section class="bound">${pageTitle("Almost yours.", "Explore the checkout using sample details. No order or payment will be submitted.", "Checkout Preview")}<p class="preview-note">Already have an account? <a class="text-link" href="/my-account/?return_to=/checkout/">Sign in</a> · Guest checkout is available in this design preview. The WordPress store’s existing guest settings must be preserved during integration.</p><div class="checkout-layout"><form id="checkout-form" class="checkout-form"><h2>Contact details</h2><div class="form-grid"><label class="field span-all">Email address<input type="email" name="email" placeholder="you@example.com" value="guest@example.com" autocomplete="off" required></label></div><h2>Delivery address</h2><div class="form-grid"><label class="field">First name<input name="first" placeholder="First name" value="Preview" required></label><label class="field">Last name<input name="last" placeholder="Last name" value="Customer" required></label><label class="field span-all">Street address<input name="address" placeholder="House number and street" value="12 Sample Street" required></label><label class="field">City<input name="city" value="Jaipur" placeholder="City" required></label><label class="field">State<input name="state" value="Rajasthan" placeholder="State" required></label><label class="field">PIN code<input name="pin" inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6" value="302001" placeholder="6-digit PIN" required></label><label class="field">Phone number<input name="phone" type="tel" pattern="[6-9][0-9]{9}" maxlength="10" placeholder="10-digit Indian mobile" value="9000000000" required></label><label class="field span-all">Country<select name="country"><option>India</option></select></label></div><h2>Delivery</h2><p class="preview-note">Complimentary shipping — estimated from the published storefront. Actual delivery rates will be confirmed at checkout on the approved store.</p><h2>Payment preview</h2><div class="payment-options"><label class="payment-option"><input type="radio" name="payment" value="success" checked>Sandbox success — preview a confirmed order</label><label class="payment-option"><input type="radio" name="payment" value="failure">Sandbox decline — preview payment failure</label></div><div id="payment-error" role="alert" hidden></div><p class="search-meta">No card, UPI or bank details are collected. Sample address fields are discarded after this screen.</p><button class="button full">Preview order ${icon("arrow")}</button><p class="auth-foot">By continuing you preview the <a href="/term-and-conditions/">Terms</a> and <a href="/privacy-policy/">Privacy Policy</a>. No purchase agreement is created.</p></form>${summary(true)}</div></section>`;
+  return `${breadcrumbs([["Shopping Bag", "/cart/"], ["Checkout"]])}<section class="bound">${pageTitle("Almost yours.", "Explore the checkout using sample details. No order or payment will be submitted.", "Checkout Preview")}<p class="preview-note">Already have an account? <a class="text-link" href="/my-account/?return_to=/checkout/">Sign in</a> · Guest checkout is available in this design preview. The WordPress store’s existing guest settings must be preserved during integration.</p><div class="checkout-layout"><form id="checkout-form" class="checkout-form"><h2>Contact details</h2><div class="form-grid"><label class="field span-all">Email address<input type="email" name="email" placeholder="you@example.com" value="guest@example.com" autocomplete="off" required></label></div><h2>Delivery address</h2><div class="form-grid"><label class="field">First name<input name="first" placeholder="First name" value="Preview" required></label><label class="field">Last name<input name="last" placeholder="Last name" value="Customer" required></label><label class="field span-all">Street address<input name="address" placeholder="House number and street" value="12 Sample Street" required></label><label class="field">City<input name="city" value="Jaipur" placeholder="City" required></label><label class="field">State<input name="state" value="Rajasthan" placeholder="State" required></label><label class="field">PIN code<input name="pin" inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6" value="302001" placeholder="6-digit PIN" required></label><label class="field">Phone number<input name="phone" type="tel" pattern="[6-9][0-9]{9}" maxlength="10" placeholder="10-digit Indian mobile" value="9000000000" required></label><label class="field span-all">Country<select name="country"><option>India</option></select></label></div><h2>Delivery</h2><p class="preview-note">Free Shipping across India.</p><h2>Payment preview</h2><div class="payment-options"><label class="payment-option"><input type="radio" name="payment" value="success" checked>Sandbox success — preview a confirmed order</label><label class="payment-option"><input type="radio" name="payment" value="failure">Sandbox decline — preview payment failure</label></div><div id="payment-error" role="alert" hidden></div><p class="search-meta">No card, UPI or bank details are collected. Sample address fields are discarded after this screen.</p><button class="button full">Preview order ${icon("arrow")}</button><p class="auth-foot">By continuing you preview the <a href="/term-and-conditions/">Terms</a> and <a href="/privacy-policy/">Privacy Policy</a>. No purchase agreement is created.</p></form>${summary(true)}</div></section>`;
 }
 function confirmation() {
   const id = new URLSearchParams(location.search).get("order");
@@ -969,18 +1015,18 @@ function safeReturn() {
 }
 function changeFilter(target) {
   const filterId = target.id.replace(/^mobile-/, "");
-  if (target.name === "filter-category") {
-    const values = $$(
-      drawer.open && currentDrawer === "filters"
-        ? "#drawer-body [name=filter-category]:checked"
-        : "#main [name=filter-category]:checked",
-    ).map((e) => e.value);
-    state.filter.categories = values;
+  const groups = {
+    "filter-category": "categories",
+    "filter-sizes": "sizes",
+    "filter-colours": "colours",
+    "filter-finishes": "finishes",
+  };
+  const group = groups[target.name];
+  if (group) {
+    state.filter[group] = [...target.closest(".filters").querySelectorAll(`input[name="${target.name}"]:checked`)].map((input) => input.value);
   }
   if (filterId === "price-filter") state.filter.max = Number(target.value);
   if (filterId === "stock-filter") state.filter.stock = target.checked;
-  if (filterId === "attribute-filter") state.filter.attribute = target.value;
-  if (filterId === "finish-filter") state.filter.finish = target.value;
   if (!(drawer.open && currentDrawer === "filters")) updateResults();
 }
 document.addEventListener("click", (e) => {
@@ -1123,7 +1169,7 @@ document.addEventListener("change", (e) => {
   }
   if (
     t.matches(
-      '[name=filter-category],[id$="price-filter"],[id$="stock-filter"],[id$="attribute-filter"],[id$="finish-filter"]',
+      '[name=filter-category],[name=filter-sizes],[name=filter-colours],[name=filter-finishes],[id$="price-filter"],[id$="stock-filter"]',
     )
   )
     changeFilter(t);

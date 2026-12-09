@@ -398,7 +398,7 @@ button:disabled {
   text-transform: none;
   letter-spacing: 0;
   display: grid;
-  grid-template-columns: 0.7fr 1fr 1fr 1.1fr;
+  grid-template-columns: 0.7fr 1fr 1fr;
   gap: 40px;
 }
 .mega-menu h3 {
@@ -414,18 +414,6 @@ button:disabled {
 .mega-menu a:hover {
   color: var(--brand);
   text-decoration: underline;
-}
-.mega-menu img {
-  height: 165px;
-  width: 100%;
-}
-.mega-edit {
-  position: relative;
-}
-.mega-edit span {
-  display: block;
-  margin-top: 8px;
-  font-size: 11px;
 }
 .mobile-toggle {
   display: none;
@@ -1006,6 +994,62 @@ button:disabled {
   width: 15px;
   height: 15px;
   margin: 0;
+  flex-shrink: 0;
+}
+.filter-options {
+  max-height: 200px;
+  overflow-y: auto;
+  padding-right: 8px;
+  scrollbar-width: thin;
+}
+.filter-options label {
+  min-height: 32px;
+  margin-block: 3px;
+  padding-block: 5px;
+}
+.filter-options input:checked + span {
+  color: var(--brand);
+  font-weight: 600;
+}
+.gift-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+.gift-card .photo {
+  aspect-ratio: 4/5;
+  background: var(--surface);
+  overflow: hidden;
+}
+.gift-card img {
+  width: 100%;
+  height: 100%;
+  transition: transform 0.5s;
+}
+.gift-card:hover img {
+  transform: scale(1.04);
+}
+.gift-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding-top: 18px;
+}
+.gift-caption h3 {
+  font-size: clamp(20px, 2vw, 28px);
+}
+@media (max-width: 760px) {
+  .gift-grid {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  .gift-card .photo {
+    aspect-ratio: 5/4;
+  }
+  .filter-options label {
+    min-height: 44px;
+  }
 }
 .filters input[type="range"] {
   width: 100%;

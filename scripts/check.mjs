@@ -124,10 +124,12 @@ carousel.scrollLeft = 1199;
 advanceAnimation(320);
 assert(carousel.scrollLeft < 10);
 pass('Six category cards, seamless automatic sliding, hover/focus pause and no playback button');
-assert.equal(qa(".product-card").length, 8);
+assert.equal(qa(".product-card").length, 4);
+assert.deepEqual(qa(".gift-card h3").map((el) => el.textContent), ["Under ₹2,000", "Under ₹4,000", "Luxury Products"]);
 pass("Homepage, 304 products, 240 variations and local images");
 click(".mega-toggle");
 assert.equal(q("#mega-menu").hidden, false);
+assert.equal(q("#mega-menu img"), null);
 assert.deepEqual(
   qa("#mega-menu h3").map((e) => e.textContent),
   ["The silver edit", "Men", "Women"],
@@ -187,6 +189,66 @@ click("[data-apply-filters]");
 assert.equal(q(".results-count").textContent, "275 pieces");
 w.matchMedia = (q) => ({ matches: false, media: q });
 pass("Filtering, sorting, load more and preserved pagination URLs");
+go("/shop/");
+assert(!q("#attribute-filter"));
+assert(q('[name="filter-sizes"]'));
+assert(q('[name="filter-colours"]'));
+const chooseFilter = (group, value, checked = true, scope = ".filters") => {
+  const input = qa(`${scope} [name="filter-${group}"]`).find((el) => el.value === value);
+  assert(input, `Missing ${group}: ${value}`);
+  input.checked = checked;
+  input.dispatchEvent(new w.Event("change", { bubbles: true }));
+};
+const matchingPiece = catalog.products.find((p) => p.slug === "insignia-kada");
+chooseFilter("sizes", "2.6");
+chooseFilter("colours", "Silver");
+assert(!q(`#catalog-results a.product-title[href="${matchingPiece.path}"]`), "Must match the same variation");
+chooseFilter("sizes", "2.8");
+assert(q(`#catalog-results a.product-title[href="${matchingPiece.path}"]`));
+chooseFilter("colours", "Rose Gold");
+assert.equal(qa('[name="filter-sizes"]:checked').length, 2);
+assert.equal(qa('[name="filter-colours"]:checked').length, 2);
+chooseFilter("category", matchingPiece.categories.find((slug) => ["men", "women"].includes(slug)));
+change("#price-filter", "38000");
+change("#stock-filter", true);
+assert(q(`#catalog-results a.product-title[href="${matchingPiece.path}"]`));
+click("[data-clear-filters]");
+assert.equal(qa('#main .filters input[type="checkbox"]:checked').length, 0);
+assert.equal(q(".results-count").textContent, "304 pieces");
+w.matchMedia = (q) => ({ matches: true, media: q });
+click("[data-toggle-filters]");
+chooseFilter("sizes", "2.8", true, "#drawer-body");
+chooseFilter("colours", "Silver", true, "#drawer-body");
+click("[data-apply-filters]");
+assert(q(`#catalog-results a.product-title[href="${matchingPiece.path}"]`));
+assert.equal(qa('#main [name="filter-colours"]:checked').length, 1);
+w.matchMedia = (q) => ({ matches: false, media: q });
+pass("Separate multi-select size/colour filters, same-variation matches and combined desktop/mobile filters");
+go("/shop/");
+const finishPiece = catalog.products.find((p) => p.slug === "ceramic-helix");
+chooseFilter("sizes", "India 16 / US 8");
+chooseFilter("finishes", "Gold");
+assert(!q(`#catalog-results a.product-title[href="${finishPiece.path}"]`));
+chooseFilter("finishes", "Rose Gold");
+assert(q(`#catalog-results a.product-title[href="${finishPiece.path}"]`));
+change("#price-filter", "850");
+assert(!q(`#catalog-results a.product-title[href="${finishPiece.path}"]`));
+click("[data-clear-filters]");
+assert.equal(q(".results-count").textContent, "304 pieces");
+for (const [gift, title, min, max] of [
+  ["under-2000", "Under ₹2,000", 0, 2000],
+  ["under-4000", "Under ₹4,000", 0, 4000],
+  ["luxury", "Luxury Products", 4000, Infinity],
+]) {
+  go(`/shop/?gift=${gift}`);
+  assert.equal(q("h1").textContent, title);
+  const expected = catalog.products.filter((p) => p.price >= min && p.price < max);
+  assert.equal(q(".results-count").textContent, `${expected.length} pieces`);
+  assert(expected.length > 0);
+  while (q("[data-load-more]")) click("[data-load-more]");
+  assert.equal(qa(".product-card").length, expected.length);
+}
+pass("Three gifting collections link to the correct product price ranges");
 let product = catalog.products.find((p) => p.slug === "onyx-line");
 go(product.path);
 assert.equal(q("h1").textContent, product.name);
@@ -247,6 +309,9 @@ go(simple.path);
 submit("#product-form");
 click("[data-close]");
 go("/cart/");
+assert(q(".order-summary").textContent.includes("Free Shipping"));
+assert(q(".order-summary").textContent.includes("Included in prices"));
+assert(!q(".order-summary").textContent.includes("Not calculated"));
 assert(qa(".bag-line").length >= 1);
 const qty = q('[data-qty][data-delta="1"]');
 const key = qty.dataset.qty;
@@ -260,6 +325,8 @@ submit("#coupon-form");
 assert(q("#main").textContent.includes("Preview code SEREVA10"));
 pass("Bag quantity updates, valid and invalid coupon states");
 go("/checkout/");
+assert(q("#checkout-form").textContent.includes("Free Shipping across India"));
+assert(q(".order-summary").textContent.includes("Prices are inclusive of all taxes"));
 assert(q("#checkout-form"));
 change("[name=payment][value=failure]", true);
 submit("#checkout-form");

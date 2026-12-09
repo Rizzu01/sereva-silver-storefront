@@ -159,17 +159,11 @@ const GIFT_EDITS = [
   { key: "under-4000", title: "Under ₹4,000", min: 0, max: 4000 },
   { key: "luxury", title: "Luxury Products", min: 4000, max: Infinity },
 ];
-function giftProducts(edit) {
-  return PRODUCTS.filter((p) => p.price >= edit.min && p.price < edit.max);
-}
 function giftingSection() {
   return `<section class="section bound gifting-section" aria-labelledby="gifting-title">
     <div class="section-head"><div><p class="eyebrow">Gifts in silver</p><h2 id="gifting-title">Something to treasure.</h2></div></div>
-    <div class="gift-grid">${GIFT_EDITS.map((edit) => {
-      const products = giftProducts(edit);
-      const product = products.find((p) => p.stock) || products[0];
-      return `<a class="gift-card" href="/shop/?gift=${edit.key}"><div class="photo">${image(product)}</div><div class="gift-caption"><h3>${edit.title}</h3>${icon("arrow")}</div></a>`;
-    }).join("")}</div></section>`;
+    <div class="gift-grid">${GIFT_EDITS.map((edit) => `<a class="gift-card${edit.key === "luxury" ? " gift-card-lux" : ""}" href="/shop/?gift=${edit.key}"><h3>${edit.key === "luxury" ? "Lux" : edit.title}</h3></a>`).join("")}</div>
+  </section>`;
 }
 let stopCategorySlider;
 function startCategorySlider() {

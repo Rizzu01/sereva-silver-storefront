@@ -1016,36 +1016,30 @@ button:disabled {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
 }
-.gift-card .photo {
-  aspect-ratio: 4/5;
-  background: var(--surface);
-  overflow: hidden;
-}
-.gift-card img {
-  width: 100%;
-  height: 100%;
-  transition: transform 0.5s;
-}
-.gift-card:hover img {
-  transform: scale(1.04);
-}
-.gift-caption {
+.gift-card {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  padding-top: 18px;
+  justify-content: center;
+  aspect-ratio: 4/3;
+  padding: 24px;
+  background: var(--brand);
+  color: var(--white);
+  text-align: center;
 }
-.gift-caption h3 {
-  font-size: clamp(20px, 2vw, 28px);
+.gift-card-lux {
+  background: var(--blush);
+  color: var(--brand);
+}
+.gift-card h3 {
+  font: clamp(28px, 3vw, 46px)/1.2 var(--serif);
 }
 @media (max-width: 760px) {
   .gift-grid {
     grid-template-columns: 1fr;
     gap: 30px;
   }
-  .gift-card .photo {
-    aspect-ratio: 5/4;
+  .gift-card {
+    aspect-ratio: 5/2;
   }
   .filter-options label {
     min-height: 44px;

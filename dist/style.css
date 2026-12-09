@@ -999,13 +999,22 @@ button:disabled {
 .filter-options {
   max-height: 200px;
   overflow-y: auto;
-  padding-right: 8px;
+  padding: 8px;
+  scroll-padding-block: 8px;
   scrollbar-width: thin;
 }
 .filter-options label {
   min-height: 32px;
   margin-block: 3px;
-  padding-block: 5px;
+  padding: 5px 2px;
+}
+.filter-options label span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.filter-options input:focus-visible {
+  outline-offset: 2px;
 }
 .filter-options input:checked + span {
   color: var(--brand);

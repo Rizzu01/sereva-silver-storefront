@@ -306,7 +306,11 @@ assert(!q('.breadcrumbs a[href="/product-category/women/"]'));
 assert(!q('.breadcrumbs a[href="/product-category/men/"]'));
 const descriptive = catalog.products.find((p) => p.slug === "onyx-line");
 go(descriptive.path);
-assert(qa(".detail-accordions details:first-child li").length >= 3);
+assert.equal(q(".detail-sku"), null);
+assert.deepEqual(
+  qa(".detail-accordions summary").map((el) => el.textContent),
+  ["Delivery & returns", "Care for your silver"],
+);
 assert(!q(".description").textContent.includes("Material:"));
 assert.equal(q("#main-product-image").getAttribute("loading"), "eager");
 const chooseVariant = (variant) => {

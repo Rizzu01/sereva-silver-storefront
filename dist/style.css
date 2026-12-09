@@ -554,15 +554,6 @@ button:disabled {
 .category-grid::-webkit-scrollbar {
   display: none;
 }
-.category-playback {
-  display: block;
-  margin: 16px 0 0 auto;
-  padding: 8px 0;
-  color: var(--brand);
-  font-size: 11px;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
 .category-card {
   min-width: 0;
 }

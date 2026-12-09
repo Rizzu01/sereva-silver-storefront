@@ -438,6 +438,7 @@ q('#review-form input[value="3"]').checked = true;
 submit("#review-form");
 assert.equal(qa(".customer-review").length, 2);
 assert(q(".review-average").textContent.includes("4.0 / 5"));
+assert(!q(".review-list.is-scrollable"));
 const setStorage = w.Storage.prototype.setItem;
 w.Storage.prototype.setItem = () => { throw new Error("Storage unavailable"); };
 q("#review-name").value = "Retry customer";
@@ -456,6 +457,28 @@ w.localStorage.setItem("sereva-v2-reviews", reviewsBeforeCorruption);
 go(product.path);
 assert.equal(qa(".customer-review").length, 2);
 pass("Product reviews: validation, ratings, persistence, isolation, escaped content and storage errors");
+q("#review-name").value = "Third customer";
+q("#review-text").value = "A third review to scroll through.";
+q('#review-form input[value="4"]').checked = true;
+submit("#review-form");
+assert.equal(qa(".customer-review").length, 3);
+const scrollList = q(".review-list.is-scrollable");
+assert(scrollList);
+assert.equal(scrollList.tabIndex, 0);
+assert.equal(scrollList.getAttribute("role"), "region");
+assert(!scrollList.contains(q(".review-average")));
+Object.defineProperties(scrollList.children[1], {
+  offsetTop: { value: 180 },
+  offsetHeight: { value: 220 },
+});
+w.dispatchEvent(new w.Event("resize"));
+assert.equal(scrollList.style.maxHeight, "400px");
+go(otherProduct.path);
+assert(!q(".review-list.is-scrollable"));
+go(product.path);
+assert(q(".review-list.is-scrollable"));
+assert.equal(qa(".customer-review").length, 3);
+pass("Review scrolling starts after two reviews and resizes to fit their heights");
 const scriptErrors = errors.filter((e) => !e.includes("requestSubmit"));
 assert.deepEqual(scriptErrors, []);
 pass("No JavaScript exceptions during interaction and route checks");

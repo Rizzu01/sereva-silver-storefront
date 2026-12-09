@@ -369,8 +369,26 @@ function reviewList(p) {
   const reviews = productReviews(p.id);
   if (!reviews.length) return '<p class="review-empty">No reviews yet. Share your experience with this piece.</p>';
   const average = reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length;
-  return `<p class="review-average">${average.toFixed(1)} / 5 · ${reviews.length} ${reviews.length === 1 ? "review" : "reviews"}</p>${reviews.map((review) => `<article class="customer-review"><div class="review-meta"><strong>${esc(review.name)}</strong><time datetime="${esc(review.date)}">${new Date(review.date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</time></div><p class="review-stars" aria-label="${review.rating} out of 5 stars">${"★".repeat(review.rating)}${"☆".repeat(5 - review.rating)}</p><p class="review-text">${esc(review.text)}</p></article>`).join("")}`;
+  return `<p class="review-average">${average.toFixed(1)} / 5 · ${reviews.length} ${reviews.length === 1 ? "review" : "reviews"}</p><div class="review-list${reviews.length > 2 ? " is-scrollable" : ""}" ${reviews.length > 2 ? 'tabindex="0" role="region" aria-label="Customer reviews, scroll to see more"' : ""}>${reviews.map((review) => `<article class="customer-review"><div class="review-meta"><strong>${esc(review.name)}</strong><time datetime="${esc(review.date)}">${new Date(review.date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</time></div><p class="review-stars" aria-label="${review.rating} out of 5 stars">${"★".repeat(review.rating)}${"☆".repeat(5 - review.rating)}</p><p class="review-text">${esc(review.text)}</p></article>`).join("")}</div>`;
 }
+let reviewResizeObserver;
+function sizeReviewList() {
+  const list = $(".review-list.is-scrollable");
+  if (!list) return;
+  const secondReview = list.children[1];
+  list.style.maxHeight = `${secondReview.offsetTop + secondReview.offsetHeight}px`;
+}
+function watchReviewList() {
+  reviewResizeObserver?.disconnect();
+  const list = $(".review-list.is-scrollable");
+  if (!list) return;
+  sizeReviewList();
+  if (typeof ResizeObserver === "undefined") return;
+  reviewResizeObserver = new ResizeObserver(sizeReviewList);
+  reviewResizeObserver.observe(list.children[0]);
+  reviewResizeObserver.observe(list.children[1]);
+}
+window.addEventListener("resize", sizeReviewList);
 function reviewSection(p) {
   return `<section class="bound product-review" aria-labelledby="reviews-heading"><div><p class="eyebrow">Your experience, in your words</p><h2 id="reviews-heading">Reviews</h2><div id="product-reviews">${reviewList(p)}</div></div><form id="review-form" data-id="${p.id}" aria-labelledby="review-form-heading"><h3 id="review-form-heading">Write a review</h3><p id="review-storage-note">Reviews added here are saved in this browser and visible on this device.</p><fieldset class="review-rating"><legend>Your rating</legend><div class="rating-options">${[1, 2, 3, 4, 5].map((rating) => `<label class="rating-choice"><input type="radio" name="rating" value="${rating}" required><span>${rating} <span aria-hidden="true">★</span></span><span class="sr-only">${rating === 1 ? "star" : "stars"}</span></label>`).join("")}</div></fieldset><label class="field" for="review-name">Your name<input id="review-name" name="name" autocomplete="name" maxlength="80" required></label><label class="field" for="review-text">Your review<textarea id="review-text" name="review" rows="4" maxlength="2000" required></textarea></label><button class="button" type="submit" aria-describedby="review-storage-note">Submit review ${icon("arrow")}</button><p id="review-status" role="status" aria-live="polite"></p></form></section>`;
 }
@@ -756,6 +774,7 @@ function render() {
     );
   } else html = notFound();
   $("#main").innerHTML = html;
+  watchReviewList();
   document.title = title;
   header();
   footer();
@@ -1090,6 +1109,7 @@ document.addEventListener("submit", (e) => {
       return;
     }
     $("#product-reviews").innerHTML = reviewList(p);
+    watchReviewList();
     form.reset();
     status.textContent = "Thank you! Your review has been saved in this browser.";
     return;
